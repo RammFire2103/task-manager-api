@@ -10,6 +10,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { type Project, ProjectsService } from './projects.service.js';
+import { CreateProjectDto } from './dto/create-project.dto.js';
+import { PatchProjectDto } from './dto/patch-project.dto.js';
 
 @Controller('projects')
 export class ProjectsController {
@@ -30,14 +32,14 @@ export class ProjectsController {
   }
 
   @Post()
-  createProject(@Body() data: Pick<Project, 'name' | 'description'>): Project {
+  createProject(@Body() data: CreateProjectDto): Project {
     return this.projectsService.createProject(data);
   }
 
   @Patch(':id')
   patchProject(
     @Param('id', ParseIntPipe) id: number,
-    @Body() data: Partial<Pick<Project, 'name' | 'description' | 'status'>>,
+    @Body() data: PatchProjectDto,
   ): Project | undefined {
     const project = this.projectsService.patchProject(id, data);
     if (!project) {
