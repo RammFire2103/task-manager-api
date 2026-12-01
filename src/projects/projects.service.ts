@@ -1,33 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 
 export type Project = {
   id: number;
   name: string;
   description: string;
-  status: 'available' | 'completed';
-  createdAt: string;
+  status: 'active' | 'completed';
+  createdAt: number;
 };
 
 @Injectable()
 export class ProjectsService {
   private projects: Project[];
+  private nextid: number = 1;
 
   constructor() {
     this.projects = [];
   }
 
   createProject(data: Pick<Project, 'name' | 'description'>) {
-    const id =
-      this.projects.length === 0
-        ? 1
-        : this.projects[this.projects.length - 1].id + 1;
-    const date = Date.now().toString();
+    const date = Date.now();
 
     const newProject: Project = {
-      id: id,
+      id: this.nextid++,
       name: data.name,
       description: data.description,
-      status: 'available',
+      status: 'active',
       createdAt: date,
     };
 
@@ -47,7 +44,7 @@ export class ProjectsService {
   deleteProjectById(id: number) {
     const index = this.projects.findIndex((project) => project.id === id);
 
-    if (!index) {
+    if (index === -1) {
       return null;
     }
 
@@ -60,17 +57,33 @@ export class ProjectsService {
 
   patchProject(
     id: number,
-    data: Partial<Pick<Project, 'name' | 'description'>>,
+    data: Partial<Pick<Project, 'name' | 'description' | "status">>,
   ) {
     const projectIndex = this.projects.findIndex(
       (project) => project.id === id,
     );
 
-    if (data.description)
-      this.projects[projectIndex].description = data.description;
-    if (data.name)
-      this.projects[projectIndex].name = data.name;
+    if (projectIndex === -1) {
+      return null;
+    }
 
-    return this.projects[projectIndex]
+    if (data.description !== undefined)
+      this.projects[projectIndex].description = data.description;
+    if (data.name !== undefined) {
+      if (data.name.trim() === '') {
+        throw new UnprocessableEntityException('Project name cannot be empty');
+      }
+      this.projects[projectIndex].name = data.name;
+    }
+    if (data.status !== undefined) {
+      if (data.status !== 'active' && data.status !== 'completed') {
+        throw new UnprocessableEntityException(
+          'Project status must be either "active" or "completed"',
+        );
+      }
+      this.projects[projectIndex].status = data.status;
+    }
+
+    return this.projects[projectIndex];
   }
 }
