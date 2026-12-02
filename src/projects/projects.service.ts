@@ -1,77 +1,57 @@
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { PatchProjectDto } from './dto/patch-project.dto.js';
-
-export type Project = {
-  id: number;
-  name: string;
-  description: string;
-  status: 'active' | 'completed';
-  createdAt: number;
-};
+import { InjectRepository } from '@nestjs/typeorm';
+import { Project } from './dto/project.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class ProjectsService {
-  private projects: Project[];
-  private nextid: number = 1;
+  constructor(
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
+  ) {}
 
-  constructor() {
-    this.projects = [];
+  async createProject(data: CreateProjectDto) {
+    const project = this.projectRepository.create(data);
+    await this.projectRepository.save(project)
+
+    return project;
   }
 
-  createProject(data: CreateProjectDto) {
-    const date = Date.now();
+  async getProjectById(id: number) {
+    const project = await this.projectRepository.findOneBy({ id });
 
-    const newProject: Project = {
-      id: this.nextid++,
-      name: data.name,
-      description: data.description || '',
-      status: 'active',
-      createdAt: date,
-    };
-
-    this.projects.push(newProject);
-
-    return newProject;
-  }
-
-  getProjectById(id: number) {
-    return this.projects.find((project) => project.id === id);
-  }
-
-  getProjects() {
-    return this.projects;
-  }
-
-  deleteProjectById(id: number) {
-    const index = this.projects.findIndex((project) => project.id === id);
-
-    if (index === -1) {
-      return null;
+    if (!project) {
+      throw new NotFoundException('Project not found');
     }
 
-    const deletableProject = this.projects[index];
-
-    this.projects.splice(index, 1);
-
-    return deletableProject;
+    return project;
   }
 
-  patchProject(id: number, data: PatchProjectDto) {
-    const projectIndex = this.projects.findIndex(
-      (project) => project.id === id,
-    );
+  async getProjects() {
+    return await this.projectRepository.find();
+  }
 
-    if (projectIndex === -1) {
-      return null;
+  async deleteProjectById(id: number) {
+    const project = await this.projectRepository.findOneBy({ id });
+
+    if (!project) {
+      throw new NotFoundException('Project not found');
     }
 
-    if (data.description !== undefined)
-      this.projects[projectIndex].description = data.description;
-    if (data.name !== undefined) this.projects[projectIndex].name = data.name;
-    if (data.status !== undefined)
-      this.projects[projectIndex].status = data.status;
+    return await this.projectRepository.remove(project);
+  }
 
-    return this.projects[projectIndex];
+  async patchProject(id: number, data: PatchProjectDto) {
+    const project = await this.projectRepository.findOneBy({ id });
+
+    if (!project) {
+      throw new NotFoundException('Project not found');
+    }
+
+    this.projectRepository.merge(project, data);
+
+    return await this.projectRepository.save(project);
   }
 }

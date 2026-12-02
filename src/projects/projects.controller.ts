@@ -9,51 +9,40 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { type Project, ProjectsService } from './projects.service.js';
+import { ProjectsService } from './projects.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { PatchProjectDto } from './dto/patch-project.dto.js';
+import { Project } from './dto/project.entity.js';
 
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get()
-  getProjects(): Project[] {
-    return this.projectsService.getProjects();
+  async getProjects(): Promise<Project[]> {
+    return await this.projectsService.getProjects();
   }
 
   @Get(':id')
-  getProjectById(@Param('id', ParseIntPipe) id: number): Project | undefined {
-    const project = this.projectsService.getProjectById(id);
-    if (!project) {
-      throw new NotFoundException(`Project with id ${id} not found`);
-    }
-    return project;
+  async getProjectById(@Param('id', ParseIntPipe) id: number) {
+    return await this.projectsService.getProjectById(id);
   }
 
   @Post()
-  createProject(@Body() data: CreateProjectDto): Project {
-    return this.projectsService.createProject(data);
+  async createProject(@Body() data: CreateProjectDto) {
+    return await this.projectsService.createProject(data);
   }
 
   @Patch(':id')
-  patchProject(
+  async patchProject(
     @Param('id', ParseIntPipe) id: number,
     @Body() data: PatchProjectDto,
-  ): Project | undefined {
-    const project = this.projectsService.patchProject(id, data);
-    if (!project) {
-      throw new NotFoundException(`Project with id ${id} not found`);
-    }
-    return project;
+  ) {
+    return await this.projectsService.patchProject(id, data);
   }
 
   @Delete(':id')
-  deleteProjectById(@Param('id', ParseIntPipe) id: number): Project {
-    const project = this.projectsService.deleteProjectById(id);
-    if (!project) {
-      throw new NotFoundException(`Project with id ${id} not found`);
-    }
-    return project;
+   async deleteProjectById(@Param('id', ParseIntPipe) id: number) {
+    return await this.projectsService.deleteProjectById(id);
   }
 }
