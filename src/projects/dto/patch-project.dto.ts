@@ -1,24 +1,13 @@
-import { IsEnum, IsOptional, IsString, Matches, MaxLength } from "class-validator"
+import { IsEnum, IsOptional } from "class-validator"
+import { PartialType } from "@nestjs/mapped-types"
+import { CreateProjectDto } from "./create-project.dto.js";
 
 enum ProjectStatus {
   ACTIVE = "active",
   COMPLETED = "completed"
 }
 
-export class PatchProjectDto {
-  @IsString()
-  @Matches(/\S/, {
-    message: "Name must not be empty"
-  })
-  @MaxLength(100)
-  @IsOptional()
-  name: string;
-
-  @IsString()
-  @MaxLength(500)
-  @IsOptional()
-  description: string;
-
+export class PatchProjectDto extends PartialType(CreateProjectDto) {
   @IsEnum(ProjectStatus, {
     message: 'Project status must be either "active" or "completed"',
   })
