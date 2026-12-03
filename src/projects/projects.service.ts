@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, UnprocessableEntityException } from '@ne
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { PatchProjectDto } from './dto/patch-project.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Project } from './dto/project.entity.js';
+import { Project } from './entities/project.entity.js';
 import { Repository } from 'typeorm';
 
 @Injectable()

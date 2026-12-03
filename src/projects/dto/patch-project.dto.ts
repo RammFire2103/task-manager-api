@@ -1,11 +1,7 @@
 import { IsEnum, IsOptional } from "class-validator"
 import { PartialType } from "@nestjs/mapped-types"
 import { CreateProjectDto } from "./create-project.dto.js";
-
-enum ProjectStatus {
-  ACTIVE = "active",
-  COMPLETED = "completed"
-}
+import { ProjectStatus } from "../entities/project.entity.js";
 
 export class PatchProjectDto extends PartialType(CreateProjectDto) {
   @IsEnum(ProjectStatus, {

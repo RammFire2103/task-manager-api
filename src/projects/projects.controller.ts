@@ -12,7 +12,7 @@ import {
 import { ProjectsService } from './projects.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { PatchProjectDto } from './dto/patch-project.dto.js';
-import { Project } from './dto/project.entity.js';
+import { Project } from './entities/project.entity.js';
 
 @Controller('projects')
 export class ProjectsController {

@@ -1,5 +1,10 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
 
+export enum ProjectStatus {
+  ACTIVE = "active",
+  COMPLETED = "completed"
+}
+
 @Entity()
 export class Project {
   @PrimaryGeneratedColumn()
@@ -9,14 +14,14 @@ export class Project {
   name: string;
 
   @Column({ type: "text", "nullable": true })
-  description: string;
+  description: string | null;
 
   @Column({
     type: "enum",
-    enum: ["active", "completed"],
-    default: "active"
+    enum: ProjectStatus,
+    default: ProjectStatus.ACTIVE
   })
-  status: 'active' | 'completed';
+  status?: ProjectStatus;
 
   @CreateDateColumn()
   createdAt: Date;

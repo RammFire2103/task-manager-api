@@ -8,8 +8,8 @@ export class CreateProjectDto {
   @MaxLength(100)
   name: string;
 
+  @IsOptional()
   @IsString()
   @MaxLength(500)
-  @IsOptional()
-  description: string;
+  description: string | null;
 }

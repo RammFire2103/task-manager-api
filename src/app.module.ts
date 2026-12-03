@@ -3,18 +3,41 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
-  imports: [ProjectsModule, TypeOrmModule.forRoot({
-    type: "postgres", //тип БД
-    host: "localhost", // хост
-    port: 5432, // порт
-    username: "postgres", // имя пользователя БД
-    password: "x2Q7uQ5gsJ", // пароль пользователя
-    database: "task_manager", // имя базы данных
-    autoLoadEntities: true, // автоматически подключает все entity
-    synchronize: true, // авто-создание таблиц по entity 
-  })],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [
+        `.env.${process.env.NODE_ENV}.local`,
+        `.env.${process.env.NODE_ENV}`,
+        `.env`,
+      ],
+    }),
+
+    ProjectsModule,
+
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const dbConf = JSON.parse(
+          configService.get<string>("DATABASE_CONF")!
+        )
+
+        return {
+          type: 'postgres' as const,
+          host: dbConf.host,
+          port: Number(dbConf.port),
+          username: dbConf.username,
+          password: dbConf.password,
+          database: dbConf.database,
+          autoLoadEntities: true,
+          synchronize: true,
+        };
+      },
+    }),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

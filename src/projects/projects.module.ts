@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { ProjectsService } from "./projects.service.js";
 import { ProjectsController } from "./projects.controller.js";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Project } from "./dto/project.entity.js";
+import { Project } from "./entities/project.entity.js";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Project])],
