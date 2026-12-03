@@ -21,7 +21,7 @@ export class Project {
     enum: ProjectStatus,
     default: ProjectStatus.ACTIVE
   })
-  status?: ProjectStatus;
+  status: ProjectStatus;
 
   @CreateDateColumn()
   createdAt: Date;
