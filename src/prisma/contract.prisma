@@ -1,2 +1,20 @@
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+namespace public {
+  model Project {
+    id          Int                                        @id(map: "PK_4d68b1358bb5b766d3e78f32f57") @default(autoincrement())
+    name        String(storage: varchar)
+    description String?
+    status      pg.enum(ProjectStatusEnum)                 @default("active")
+    createdAt   DateTime(storage: timestamp, precision: 6) @default(now())
+
+    @@map("project")
+  }
+
+  native_enum ProjectStatusEnum {
+    active = "active"
+    completed = "completed"
+    @@map("project_status_enum")
+  }
+}

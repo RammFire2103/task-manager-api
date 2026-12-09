@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 import { PartialType, PickType } from '@nestjs/mapped-types';
 import { CreateProjectDto } from './create-project.dto.js';
-import { ProjectStatus } from '../entities/project.entity.js';
+import { ProjectStatus } from '../types/project-status.js';
 
 export class PatchProjectDto extends PartialType(
   PickType(CreateProjectDto, ['description']),

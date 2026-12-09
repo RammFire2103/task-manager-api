@@ -20,7 +20,11 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "db:generate": "prisma contract emit",
+    "db:migration:create": "prisma migration plan",
+    "db:migration:show": "prisma migration show",
+    "db:migration:apply": "prisma db migrate"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

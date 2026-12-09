@@ -57,6 +57,54 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## PostgreSQL и миграции
+
+Проект использует Prisma ORM 8 RC. Точные версии пакетов зафиксированы
+в `package-lock.json`. Версия Node.js указана в `.nvmrc`.
+
+Установите зависимости командой `npm ci` и добавьте в `.env` строку подключения
+к своей базе PostgreSQL:
+
+```dotenv
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/task_manager
+```
+
+### Новая пустая база
+
+Создайте пустую базу PostgreSQL, укажите её в `DATABASE_URL` и выполните:
+
+```bash
+npm run db:migration:apply
+npm run start:dev
+```
+
+Миграция создаст таблицу `project`. Запрос `GET /projects` вернёт `200 OK` и `[]`.
+
+### Переход с существующей базы TypeORM
+
+Сначала проверьте процедуру на копии базы. Укажите её в `DATABASE_URL` и выполните:
+
+```bash
+npx prisma db sign --no-advance-ref
+npm run db:migration:apply
+npm run start:dev
+```
+
+`db sign` проверяет соответствие существующей схемы контракту Prisma и записывает
+его подпись. Затем `db migrate` учитывает эту подпись и пропускает создание уже
+существующей таблицы. Проверьте через `GET /projects/:id`, что у знакомого проекта
+сохранились ID, статус и дата создания.
+
+### Добавление новой миграции
+
+После изменения `src/prisma/contract.prisma` на локальной базе выполните:
+
+```bash
+npm run db:generate
+npm run db:migration:create -- --name add_task_priority
+npm run db:migration:apply
+```
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

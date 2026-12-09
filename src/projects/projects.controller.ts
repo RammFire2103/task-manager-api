@@ -3,7 +3,7 @@ import {
   Controller,
   Delete,
   Get,
-  NotFoundException,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -12,14 +12,13 @@ import {
 import { ProjectsService } from './projects.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { PatchProjectDto } from './dto/patch-project.dto.js';
-import { Project } from './entities/project.entity.js';
 
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Get()
-  async getProjects(): Promise<Project[]> {
+  async getProjects() {
     return await this.projectsService.getProjects();
   }
 
@@ -42,7 +41,9 @@ export class ProjectsController {
   }
 
   @Delete(':id')
+  @HttpCode(204)
    async deleteProjectById(@Param('id', ParseIntPipe) id: number) {
-    return await this.projectsService.deleteProjectById(id);
+    await this.projectsService.deleteProjectById(id)
+    return;
   }
 }
